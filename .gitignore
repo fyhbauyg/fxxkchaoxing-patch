@@ -1,0 +1,8 @@
+*.keystore
+*.ks
+*.jks
+*.pyc
+__pycache__/
+work/
+*.log
+local.properties

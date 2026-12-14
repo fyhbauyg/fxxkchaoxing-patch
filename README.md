@@ -1,0 +1,47 @@
+# fxxkchaoxing-patch
+
+对 LSPosed 模块 **fxxkchaoxing 2.1.4**（`com.yinshibai.chaoxingx`）的个人研究性补丁存档：
+去掉激活码/到期校验、修掉重打包触发的 native 降级门、让设备码可显示，并保留原版全部答题功能。
+
+> 仅作个人学习与备份用途；请勿商用或传播。
+
+## 成品
+
+- `fxxkchaoxing_2.1.4_cracked_v7.apk`（32,627,898 字节）——免激活码版，SHA-256 见 Release 说明。
+- 安装：与官方签名不同，普通安装器会提示「签名不一致」，用核心破解（CorePatch）或卸载原版后安装；必须勾选 LSPosed 作用域 `com.chaoxing.mobile` 并强停学习通后重开。
+
+## v7 的行为
+
+| 项 | 行为 |
+|---|---|
+| 激活码 | **无需输入**：打开学习通 → 我的 → 设置 → 模块配置页，自动显示「已激活」；手动随便填任何内容点「验证」也都返回有效 |
+| 到期时间 | `getExpiryTimestamp()` 恒返回 `Long.MAX_VALUE`，模块永不过期 |
+| 答题门 `isAnswerGateBlocked` | 恒 `false` |
+| 设备码 | Java 层兜底为固定值 `CXA1-7A3F9C21B48D6E05A1C3F7B29D4E6A80`（**是假码**，不能用于向作者买卡 / 绑定卡密） |
+| 卡密 / 特殊 API | 不可用（另一套服务端密钥体系），未改 |
+
+## 文件
+
+```
+fxxkchaoxing_2.1.4_cracked_v7.apk   成品
+docs/ANALYSIS.md                    逆向记录（校验体系、偏移、日志证据）
+docs/smali_patches.md               Java 层 4 处改动（文本 diff 说明）
+scripts/so_patch_arm64.py           最终 arm64 so 补丁脚本（v6 起的完整补丁集）
+scripts/so_patch_arm32.py           arm32 补丁脚本（仅 JNI 层 + 部分内部函数，未含 NativeString 守卫）
+scripts/repatch_auto.py             版本无关的自动打洞器（按符号/调用图定位，需自备原版 APK 与签名 keystore）
+scripts/repack_apk.py               替换 APK 内文件后重打包
+scripts/zip_inplace_patch.py        原地等长替换（保留签名块，仅实验用，系统验签不通过）
+scripts/trace_frida.py              frida 抓 native-security 日志调用栈用
+```
+
+## 重新构建（针对 2.1.4 原版）
+
+1. 准备原版 `fxxkchaoxing_2.1.4.apk`（仓库不附带原作者 APK）。
+2. `apktool d --no-res -f -o smali_cx fxxkchaoxing_2.1.4.apk`，按 `docs/smali_patches.md` 改 4 处 smali；`apktool b --no-res -o built.apk smali_cx`。
+3. 解出 `lib/arm64-v8a/libnative-lib.so`，运行 `python scripts/so_patch_arm64.py lib64.so lib64_patched.so`（脚本里的偏移只对 2.1.4 有效）。
+4. `python scripts/repack_apk.py built.apk unsigned.apk "lib/arm64-v8a/libnative-lib.so=lib64_patched.so" ...`，再 `zipalign -p 4` + `apksigner sign`。
+5. 装到手机、装好学习通 7.0.7、LSPosed 作用域勾 `com.chaoxing.mobile`，重启学习通。
+
+## 更新说明
+
+模块更新后补丁不会继承（新包是作者重新签名的原始包），需要按新版本重新定位补丁点；偏移以 2.1.4 为准，仅供参考。
