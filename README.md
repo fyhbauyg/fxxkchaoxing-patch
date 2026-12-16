@@ -57,3 +57,5 @@ scripts/trace_frida.py              frida 抓 native-security 日志调用栈用
   SHA-256 `d1ad594193951c00d5731e8c60ac43186280094dc9134a62f9dcce4fce3e7736`（v1/v2/v3 全签）。
 - APK SHA-256：`60c6e5809428415605c888f42fe6d7ce7bddebb291b11c2add96ce3a834cd2c5b`。
 - 用途：无 root / 无 LSPosed 时可走 App 自带的无障碍答题模式（补丁都在 APK 内，不依赖注入）；有 root 的宿主模式同样可用。
+
+> Release v1.1.0 的附件为 ASCII 文件名 `fxxkchaoxing-2.1.4-autoanswer-merged.apk`（同一文件，32,631,992 字节，SHA-256 `60c6e580...cd2c5b`）。
