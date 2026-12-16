@@ -45,3 +45,15 @@ scripts/trace_frida.py              frida 抓 native-security 日志调用栈用
 ## 更新说明
 
 模块更新后补丁不会继承（新包是作者重新签名的原始包），需要按新版本重新定位补丁点；偏移以 2.1.4 为准，仅供参考。
+
+## 2026-12-16 追加：自动答题修复版 × 免激活合并（用户签名）
+
+`fxxkchaoxing-2.1.4-自动答题修复版-免激活合并.apk`（32,631,992 字节）
+
+- 基线：v7 的全部补丁（arm64 `libnative-lib.so` SHA-256 `e514facb1539f4362902e9c55a3c45f339264c9206fc68493e161cecdc6abe04`，classes.dex 与 v7 一致），
+  叠加工作区「自动答题修复版」的 Java 修复：`AnswerBridge.isAnswerGateBlocked()` 调用改常量 0、`a/zi1` 的 `selfDestructIfTampered()` 置 nop、
+  `Il11lIII` / `OoO00O0oO` 答题提示词改为「只输出 JSON 对象…选项序号从 1 起」。
+- 签名：`my-release.jks`，别名 `wiwi`，证书 `CN=congge, C=CN`，
+  SHA-256 `d1ad594193951c00d5731e8c60ac43186280094dc9134a62f9dcce4fce3e7736`（v1/v2/v3 全签）。
+- APK SHA-256：`60c6e5809428415605c888f42fe6d7ce7bddebb291b11c2add96ce3a834cd2c5b`。
+- 用途：无 root / 无 LSPosed 时可走 App 自带的无障碍答题模式（补丁都在 APK 内，不依赖注入）；有 root 的宿主模式同样可用。
