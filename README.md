@@ -59,3 +59,12 @@ scripts/trace_frida.py              frida 抓 native-security 日志调用栈用
 - 用途：无 root / 无 LSPosed 时可走 App 自带的无障碍答题模式（补丁都在 APK 内，不依赖注入）；有 root 的宿主模式同样可用。
 
 > Release v1.1.0 的附件为 ASCII 文件名 `fxxkchaoxing-2.1.4-autoanswer-merged.apk`（同一文件，32,631,992 字节，SHA-256 `60c6e580...cd2c5b`）。
+
+## 2026-12-16 最新：诊断版6 × 免激活合并（v1.2.0）
+
+`fxxkchaoxing-2.1.4-诊断版6-免激活合并.apk`（32,631,992 字节，SHA-256 `d7d2bcaeeddcbf5b42e0c889729d0c8a0ae7086ac406bdbf1f32be03f613bc88`）
+
+- 基线为用户提供的「fxxkchaoxing-2.1.4-诊断版6.apk」（Android Debug 签名，32,627,904 字节，SHA-256 `5c4b5ca9…a53a5e7`），本身已带 v7 全部 so/smali 补丁；在其上追加 **App 端 `MainActivity.h1()` 激活码长度阈值 0x14→0x0**（无 root 无障碍模式下任意非空激活码可通过，界面显示「激活有效」）。
+- 诊断版6 相对上一版的改动原样保留：`xposed/Il11lIII.smali` 中 `AnswerBridge.processPipelineResponse` 调用 nop；`a11y/Il11lIII.smali` 中 `Log.w` 改为诊断叠加层输出、去掉「未激活或已过期」提示。
+- 签名：`my-release.jks`，别名 `wiwi`，`CN=congge, C=CN`，证书 SHA-256 `d1ad594193951c00d5731e8c60ac43186280094dc9134a62f9dcce4fce3e7736`。
+- 上一版 v1.1.0（自动答题修复版）已作废并从仓库移除。
