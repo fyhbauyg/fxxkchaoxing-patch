@@ -68,3 +68,19 @@ scripts/trace_frida.py              frida 抓 native-security 日志调用栈用
 - 诊断版6 相对上一版的改动原样保留：`xposed/Il11lIII.smali` 中 `AnswerBridge.processPipelineResponse` 调用 nop；`a11y/Il11lIII.smali` 中 `Log.w` 改为诊断叠加层输出、去掉「未激活或已过期」提示。
 - 签名：`my-release.jks`，别名 `wiwi`，`CN=congge, C=CN`，证书 SHA-256 `d1ad594193951c00d5731e8c60ac43186280094dc9134a62f9dcce4fce3e7736`。
 - 上一版 v1.1.0（自动答题修复版）已作废并从仓库移除。
+
+## 2026-12-17 最新：v1.3.0 自动答题修复（真机验证可用）
+
+`fxxkchaoxing-2.1.4-诊断版6-免激活-JSON提示词.apk`（32,631,992 字节，SHA-256 `27474f0bfca1d19fd6d79ddc356a57fb3f4e74b72ed715218b67fe35b132e749`）
+
+在 v1.2.0（诊断版6 + 免激活）基础上修复「AI 返回 unknown / 无法解析」导致不出答案的问题：
+
+1. **绕过恒返回 unknown 的 native 归一化**：实测 `ModuleMain.processPipelineResponse(raw, type)` 对任何输入（含标准 `{"type":"single_choice","answer":[4]}`）都返回 `{"type":"unknown","answer":[]}`。
+   把 `ModuleMain.smali` 中 sendToAI 的两处 `processPipelineResponse` 调用改为调用模块自带的 Java 提取器 `ModuleMain->Z3(String)String`（整段 JSON 直接返回，或从 ```json 文本里抠出 `{...}`）。
+2. **非搜索模式强制 JSON 提示词**：关掉联网搜索后 native 的 `getSystemPromptNoSearchNative()` 不要求 JSON，模型回的是 `答案：**C**` 这种纯文本。
+   在 `ModuleMain.G5` 非搜索分支，把传给 `Ra()` 的系统提示词改为固定文本：只输出 JSON 对象 `{"type":"single_choice|multi_choice|true_false|fill_blank|short_answer","answer":[...]}`，单选 A=1/B=2/C=3/D=4，多选填序号数组，判断对[1]错[2]，填空/简答填字符串数组。
+3. 保留 v1.2.0 的全部内容：诊断版6 的 a11y/xposed 诊断改动、v7 的 10 处 so 补丁（含 NativeString 守卫）、`ModuleMain` 免验证码阈值、`MainActivity.h1()` 任意非空激活码、`DeviceCode`/`w1()` 设备码兜底。
+
+真机（OnePlus PLU110，Android 16，LSPosed + 学习通 7.0.7）验证：日志由 `AI 返回答案内容: {"type":"unknown","answer":[]}` 变为正确的选项 JSON，随后出现作答成功。签名 `my-release.jks` / `wiwi` / `CN=congge`（证书 SHA-256 `d1ad5941…7736`）。
+
+> 使用提示：在模块配置里把「联网搜索」关掉（走本文修正的非搜索提示词链路）。之前的 v1.2.0 缺少这两处修复，请用 v1.3.0。
