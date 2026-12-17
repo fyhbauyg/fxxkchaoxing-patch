@@ -84,3 +84,17 @@ scripts/trace_frida.py              frida 抓 native-security 日志调用栈用
 真机（OnePlus PLU110，Android 16，LSPosed + 学习通 7.0.7）验证：日志由 `AI 返回答案内容: {"type":"unknown","answer":[]}` 变为正确的选项 JSON，随后出现作答成功。签名 `my-release.jks` / `wiwi` / `CN=congge`（证书 SHA-256 `d1ad5941…7736`）。
 
 > 使用提示：在模块配置里把「联网搜索」关掉（走本文修正的非搜索提示词链路）。之前的 v1.2.0 缺少这两处修复，请用 v1.3.0。
+
+### v1.3.0 最终附件（v12）：联网搜索开启也能用
+
+上一节记录的 v10 只修了「联网搜索关闭」分支。用户开启搜索后复测发现：
+
+- 搜索开启时 `ModuleMain.Ra()` 内部会新建工具请求，并用 `getSystemPromptNoSearchNative()` 重新覆盖系统提示词、再把 `Il1lIIl1I.Oo0O0o0OO()` 的工具提示词拼进用户内容 → 模型仍回 `**正确答案：C**` 这种纯文本。
+
+v12 在 `Ra()` 里把工具分支的系统提示词直接换成同一段 JSON 提示词（`const-string v7`），并把 `Il1lIIl1I.Oo0O0o0OO()` 的返回值改成空串跳过拼接。这样**搜索开关开/关都走 JSON 提示词**，实测两项均作答成功。搜索开启时不再真正调用 web_search（工具提示已清空）。
+
+最终附件：`fxxkchaoxing-2.1.4-诊断版6-免激活-JSON提示词-Ra修正.apk`
+- 32,631,992 字节
+- SHA-256 `8c9485e492821027f6e611da2c68457d830e03ae2a2ee60e525245ebaf3093bf`
+- 签名 `my-release.jks` / `wiwi` / `CN=congge`（证书 SHA-256 `d1ad5941…7736`）
+- Release v1.3.0 附件名：`fxxkchaoxing-2.1.4-diag6-autofix.apk`（同一文件）
